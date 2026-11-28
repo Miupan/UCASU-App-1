@@ -555,5 +555,3 @@ export const SOCIETIES_RAW: Society[] = [
 export const SOCIETIES: Society[] = [...SOCIETIES_RAW].sort((a, b) =>
   a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
 );
-
-//it's not reading on github, comment
