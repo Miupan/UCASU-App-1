@@ -13,6 +13,10 @@ export interface Society {
   bg: string;
   image: any;
   about: string;
+
+  /**
+   * @deprecated Link events with CampusEvent.societyId in event.ts instead of using this property. This property is kept for backward compatibility and will be removed in a future version.
+   */
   events: SocietyEvent[];
 }
 
