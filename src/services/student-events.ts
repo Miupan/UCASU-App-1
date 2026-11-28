@@ -32,12 +32,26 @@ export async function createEvent(
         !Number.isFinite(timestamp) ||
 
         // Comparing the parsed date with the original input to detect dates that JS normalised (e.g. 2026-02-30 -> 2026-03-02)
-        new Date(timestamp).
-    )
-
-
-
+        new Date(timestamp).toISOString().slice(0, 10) !== date
+    ) {
+        throw new Error('Enter a valid date in YYYY-MM-DD format.');
     }
 
+    const event: StudentEvent = {
+        ...input,
+        title,
+        location,
+        date,
+        id: `student-${studentEvents.length + 1}`,
+        createdBy: demoUserId,
+    };
+
+    studentEvents.push(event);
+
+    return event;
 }
 
+// Return all events submitted by the given user.
+export async function listStudentEvents(): Promise<StudentEvent[]> {
+    return [...studentEvents];
+}
