@@ -15,6 +15,10 @@ export default function DashboardLayout() {
             <Stack.Screen name="index" options={{
                 title: 'Dashboard', headerShown: false
             }} />
+            <Stack.Screen name="preview" options={{
+                headerShown: false
+            }} />
         </Stack>
     );
+
 }

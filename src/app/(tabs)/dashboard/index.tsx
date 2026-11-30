@@ -1,9 +1,13 @@
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useMySociety } from '@/hooks/use-my-society';
 
+
 export default function DashboardScreen() {
+    const router = useRouter();
     const { society, events } = useMySociety();
 
     if (!society) {
@@ -50,6 +54,21 @@ export default function DashboardScreen() {
                     <Text style={styles.about} numberOfLines={3}>
                         {society.about}
                     </Text>
+
+                    <View style={styles.buttonRow}>
+                        <Pressable
+                        style={styles.secondaryBtn}
+                        onPress={() =>
+                            router.push({
+                                pathname: '/(tabs)/dashboard/preview',
+                                params: { id: society.id },
+                            })
+                        }
+                        >
+                            <Ionicons name="eye-outline" size={16} color="#111827" />
+                            <Text style={styles.secondaryBtnText}>Student preview</Text>
+                        </Pressable>
+                    </View>
                 </View>
 
                 { /* Events */}
@@ -118,6 +137,18 @@ const styles = StyleSheet.create({
     cardTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
     meta: { fontSize: 13, color: '#64748B', marginTop: 2 },
     about: { fontSize: 13.5, lineHeight: 19, color: '#475569'},
+
+    buttonRow: { flexDirection: 'row', gap: 8},
+    secondaryBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        height: 36, 
+        paddingHorizontal: 14,
+        borderRadius: 999,
+        backgroundColor: '#F1F5F9',
+    },
+    secondaryBtnText: { fontSize: 13, fontWeight: '600', color: '#111827'},
     sectionHeader: { 
         flexDirection: 'row', 
         justifyContent: 'space-between', 
