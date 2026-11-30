@@ -12,7 +12,7 @@ import {
 import { SOCIETIES, type Society } from '@/data/societies';
 
 // Fallback image for societies without a specific image
-const FALLBACK_IMAGE = require('../../assets/images/icon.jpg');
+const FALLBACK_IMAGE = require('../../assets/images/icon.png');
 
 
 // Context and provider for managing society and event data
