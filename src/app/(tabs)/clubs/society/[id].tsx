@@ -14,7 +14,13 @@ import {
   View,
 } from 'react-native';
 
-export default function SocietyDetailScreen() {
+type Props = {
+  // Shown from the president dashboard: add a banner and turns off actions
+  isPreview?: boolean;
+};
+
+// If non-president open the society page, isPreview = false. If president opens the society page from the dashboard, isPreview = true.
+export default function SocietyDetailScreen( { isPreview = false }: Props) {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { getSociety, getEventsForSociety } = useSocietyData();
@@ -31,7 +37,7 @@ export default function SocietyDetailScreen() {
     );
   }
 
-  const events = getEventsForSociety(society.id);
+  const events = getEventsForSociety(society.id); 
 
   return (
     <View style={styles.screen}>
@@ -41,6 +47,16 @@ export default function SocietyDetailScreen() {
           <Text style={styles.suText}>SU</Text>
         </View>
       </View>
+
+      {/* Shown only in preview mode (president dashboard)*/}
+      { isPreview && ( 
+        <View style={styles.previewBanner}>
+          <Ionicons name="eye-outline" size={15} color="#92400E" />
+          <Text style={styles.previewBannerText}>
+            Preview · This is what students see
+          </Text>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Hero Banner */}
@@ -87,8 +103,11 @@ export default function SocietyDetailScreen() {
               </Text>
               <Text style={styles.priceSub}>Membership · per year</Text>
             </View>
-            <Pressable style={styles.joinBtn}>
-              <Text style={styles.joinBtnText}>Join society</Text>
+            <Pressable 
+            disabled={isPreview}
+            style={[styles.joinBtn, isPreview && styles.joinBtnPreview]}
+            >
+              <Text style={[styles.joinBtnText, isPreview && styles.joinBtnTextPreview]}>Join society</Text>
             </Pressable>
           </View>
 
@@ -109,6 +128,7 @@ export default function SocietyDetailScreen() {
             events.map((ev) => (
               <Pressable
                 key={ev.id}
+                disabled={isPreview}
                 onPress={() =>
                   router.push({
                     pathname: '/(tabs)/explore/[eventId]',
@@ -131,7 +151,7 @@ export default function SocietyDetailScreen() {
                   `£${ev.price.toFixed(2)}`}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#888" />
+               {!isPreview && <Ionicons name="chevron-forward" size={18} color="#888" />}
               </Pressable>
             ))
           )}
@@ -272,4 +292,20 @@ const styles = StyleSheet.create({
   },
   reminderTitle: { fontSize: 14, fontWeight: '700', color: '#111' },
   reminderSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+
+  previewBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    backgroundColor: '#FEF3C7',
+    borderBottomWidth: 1,
+    borderBottomColor: '#FDE68A',
+  },
+  previewBannerText: { fontSize: 12, fontWeight: '700', color: '#92400E' },
+  joinBtnPreview: { backgroundColor: '#CFEFEC' },
+  joinBtnTextPreview: { color: '#0F6E64' },
+
 });

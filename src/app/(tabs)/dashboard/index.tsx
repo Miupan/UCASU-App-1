@@ -58,7 +58,10 @@ export default function DashboardScreen() {
                 </View>
 
                 {events.length === 0 ? (
-                    <Text style={styles.meta}>No events yet.</Text>
+                    <View style={styles.empty}>
+                    <Text style={styles.emptyTitle}>It&apos;s quiet here...</Text>
+                    <Text style={styles.emptySub}>Time to plan your first event!</Text>
+                    </View>
                 ) : (
                     events.map((ev) => (
                         <View key={ev.id} style={styles.eventRow}>
@@ -98,6 +101,9 @@ const styles = StyleSheet.create({
     title: { fontSize: 26, fontWeight: '800', color: '#0F172A', marginTop: 2 },
     rolePill: { backgroundColor: '#E2E8F0', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
     rolePillText: { fontSize: 12, fontWeight: '600', color: '#1E293B' },
+    empty: { paddingVertical: 6 },
+    emptyTitle: { fontSize: 14, fontWeight: '600', color: '#0F172A' },
+    emptySub: { fontSize: 13, color: '#64748B', marginTop: 2 },
     card: { 
         backgroundColor: '#FFFFFF',
         borderWidth: 1,
