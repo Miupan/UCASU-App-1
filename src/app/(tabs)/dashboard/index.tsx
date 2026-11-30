@@ -1,0 +1,135 @@
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useMySociety } from '@/hooks/use-my-society';
+
+export default function DashboardScreen() {
+    const { society, events } = useMySociety();
+
+    if (!society) {
+        return (
+            <SafeAreaView style={styles.centered}>
+                <Text style={styles.meta}>
+                    Your society could not be found.
+                </Text>
+            </SafeAreaView>
+        );
+    }
+
+    return (
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
+            <ScrollView contentContainerStyle={styles.content}>
+                {/* Header */}
+                <View style={styles.header}>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.eyebrow}>PRESIDENT DASHBOARD</Text>
+                        <Text style={styles.title}>{society.name}</Text>
+                    </View>
+                    <View style={styles.rolePill}>
+                        <Text style={styles.rolePillText}>Society President</Text>
+                    </View>
+                </View>
+
+                { /* Society Image */}
+                <View style={styles.card}>
+                    <View style={styles.societyRow}>
+                        <Image source={society.image}
+                            style={[styles.logo, { backgroundColor: society.bg }]}
+                            resizeMode="contain"
+                        />
+
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.cardTitle}>{society.name}</Text>
+                            <Text style={styles.meta}>
+                                {society.campus} ·{' '}
+                                {society.price === 0 ? 'Free' : `£${society.price.toFixed(2)} / year`}
+                            </Text>
+                        </View>
+                    </View>
+
+                    <Text style={styles.about} numberOfLines={3}>
+                        {society.about}
+                    </Text>
+                </View>
+
+                { /* Events */}
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>Events ({events.length})</Text>
+                </View>
+
+                {events.length === 0 ? (
+                    <Text style={styles.meta}>No events yet.</Text>
+                ) : (
+                    events.map((ev) => (
+                        <View key={ev.id} style={styles.eventRow}>
+                            <Image source={ev.image}
+                                style={styles.eventThumb}
+                                resizeMode="cover"
+                            />
+
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.cardTitle}>{ev.title}</Text>
+                                <Text style={styles.meta}>
+                                    {ev.dateLabel} · {ev.venue}
+                                </Text>
+                            </View>
+                        </View>
+                    ))
+                )}
+            </ScrollView>
+        </SafeAreaView>
+    );
+}
+
+const styles = StyleSheet.create({
+    safeArea: {
+        flex: 1,
+        backgroundColor: '#F8FAFC',
+    },
+    centered: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 24,
+    },
+    content: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 120 },
+    header: { flexDirection: 'row', alignItems: 'center', marginBottom: 16, gap: 12 },
+    eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1, color: '#0D9488' },
+    title: { fontSize: 26, fontWeight: '800', color: '#0F172A', marginTop: 2 },
+    rolePill: { backgroundColor: '#E2E8F0', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+    rolePillText: { fontSize: 12, fontWeight: '600', color: '#1E293B' },
+    card: { 
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
+        borderRadius: 14,
+         padding: 15,
+        marginBottom: 22,
+        gap: 12,
+    },
+    societyRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    logo: { width: 52, height: 52, borderRadius: 10, borderWidth: 1, borderColor: '#E2E8F0' },
+    cardTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
+    meta: { fontSize: 13, color: '#64748B', marginTop: 2 },
+    about: { fontSize: 13.5, lineHeight: 19, color: '#475569'},
+    sectionHeader: { 
+        flexDirection: 'row', 
+        justifyContent: 'space-between', 
+        alignItems: 'center', 
+        marginBottom: 10,
+     },
+     sectionTitle: { fontSize: 18, fontWeight: '700', color: '#0F172A' },
+        eventRow: { 
+            flexDirection: 'row', 
+            alignItems: 'center', 
+            gap: 12, 
+            backgroundColor: '#FFFFFF',
+            borderWidth: 1,
+            borderColor: '#E2E8F0',
+            borderRadius: 12,
+            padding: 12,
+            marginBottom: 10,
+         },
+            eventThumb: { width: 44, height: 44, borderRadius: 8, backgroundColor: '#1F2937' },
+    });
+
