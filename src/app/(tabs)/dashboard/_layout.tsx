@@ -23,6 +23,10 @@ export default function DashboardLayout() {
                 title: 'Edit society', contentStyle: { backgroundColor: '#F2F2F2' }
             }}
             />
+            <Stack.Screen name="event" options={{
+                title: 'Event', contentStyle: { backgroundColor: '#F2F2F2' }
+            }}
+            />
         </Stack>
     );
 

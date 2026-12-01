@@ -81,16 +81,29 @@ export default function DashboardScreen() {
                 { /* Events */}
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>Events ({events.length})</Text>
+                    <Pressable style={styles.primaryBtn} onPress={() =>
+                        router.push('/(tabs)/dashboard/event')}>
+                            <Ionicons name="add" size={16} color="#FFFFFF" />
+                            <Text style={styles.primaryBtnText}>New event</Text>
+                        </Pressable>
                 </View>
 
                 {events.length === 0 ? (
                     <View style={styles.empty}>
                     <Text style={styles.emptyTitle}>It&apos;s quiet here...</Text>
-                    <Text style={styles.emptySub}>Time to plan your first event!</Text>
+                    <Text style={styles.emptySub}>Tap New event to plan your first one</Text>
                     </View>
                 ) : (
                     events.map((ev) => (
-                        <View key={ev.id} style={styles.eventRow}>
+                        <Pressable 
+                        key={ev.id}
+                        onPress={() =>
+                            router.push({ pathname: '/(tabs)/dashboard/event', params: {
+                                eventId: ev.id }})
+                        }
+                        style={({ pressed }) => [styles.eventRow, pressed && {
+                            opacity: 0.85}]}
+                            >
                             <Image source={ev.image}
                                 style={styles.eventThumb}
                                 resizeMode="cover"
@@ -102,7 +115,8 @@ export default function DashboardScreen() {
                                     {ev.dateLabel} · {ev.venue}
                                 </Text>
                             </View>
-                        </View>
+                            <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+                        </Pressable>
                     ))
                 )}
             </ScrollView>
@@ -175,5 +189,16 @@ const styles = StyleSheet.create({
             marginBottom: 10,
          },
             eventThumb: { width: 44, height: 44, borderRadius: 8, backgroundColor: '#1F2937' },
+
+            primaryBtn: {
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+                height: 36,
+                paddingHorizontal: 14,
+                borderRadius: 999,
+                backgroundColor: '#0D9488',
+            },
+            primaryBtnText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
     });
 
