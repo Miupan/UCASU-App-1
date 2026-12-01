@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
+    Alert,
     KeyboardAvoidingView,
     Platform,
     Pressable,
@@ -29,7 +30,7 @@ export default function EventFormScreen() {
     const { eventId } = useLocalSearchParams<{ eventId?: string }>();
     const router = useRouter();
     const { society } = useMySociety();
-    const { getEvent, createEvent, updateEvent } = useSocietyData();
+    const { getEvent, createEvent, updateEvent, deleteEvent } = useSocietyData();
 
     const existing = getEvent(eventId);
 
@@ -57,7 +58,7 @@ export default function EventFormScreen() {
 
     const handleSave = () => {
         console.log('save pressed', { title, venue, dateLabel, price });
-        
+
         const priceNum = Number(price);
         if (!title.trim() || !venue.trim() || !dateLabel.trim()) {
             setError('Title, venue and date are required.');
@@ -87,6 +88,27 @@ export default function EventFormScreen() {
             });
         }
         router.back();
+    };
+
+    const handleDelete = () => {
+        if (!existing) return;
+
+        const remove = () => {
+            router.back();
+            deleteEvent(existing.id);
+        };
+
+        // Use the brower's confirm for web
+        if (Platform.OS === 'web') { 
+            if (window.confirm(`Delete "${existing.title}"?`)) remove();
+            return;
+        }
+
+        Alert.alert('Delete event?', `"${existing.title}" will be removed for everyone.`,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Delete', style: 'destructive', onPress: remove },
+            ]);
     };
 
     return (
@@ -163,6 +185,13 @@ export default function EventFormScreen() {
                     <Text style={styles.saveText}>{existing ? 'Save changes' : 'Create Event'}
                     </Text>
                 </Pressable>
+
+                {existing ? (
+                    <Pressable accessibilityRole="button" style={styles.deleteBtn}
+                    onPress={handleDelete}>
+                        <Text style={styles.deleteText}>Delete event</Text>
+                    </Pressable>
+                    ) : null}
             </ScrollView>
         </KeyboardAvoidingView>
     );
@@ -201,5 +230,15 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     saveText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+
+    deleteBtn: {
+        height: 48,
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: '#FCA5A5',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    deleteText: { fontSize: 15, fontWeight: '700', color: '#DC2626' },
 });
 

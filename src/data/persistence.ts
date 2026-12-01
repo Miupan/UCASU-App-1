@@ -16,6 +16,7 @@ export type PersistedData = {
     societyPatches: Record<string, SocietyPatch>;
     eventPatches: Record<string, EventPatch>;
     createdEvents: StoredEvent[];
+    deletedEventIds: string[];
 };
 
 // Default empty data structure for persistence
@@ -23,6 +24,7 @@ export const EMPTY_DATA: PersistedData = {
     societyPatches: {},
     eventPatches: {},
     createdEvents: [],
+    deletedEventIds: [],
 };
 
 // Loading persisted data from AsyncStorage

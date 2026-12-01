@@ -34,6 +34,7 @@ type SocietyDataContextValue = {
     updateSociety: (id: string, patch: SocietyPatch) => void;
     createEvent: (input: NewEventInput) => string;
     updateEvent: (id: string, patch: EventPatch) => void;
+    deleteEvent: (id: string) => void;
     resetDemoData: () => void;
 };
 
@@ -88,17 +89,19 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
             ...CAMPUS_EVENTS,
             ...data.createdEvents,
         ];
-        return all.map((e) => {
-            const merged = { ...e, ...data.eventPatches[e.id] };
-            const society = merged.societyId ? societyById.get(merged.societyId) : undefined;
+        return all
+            .filter((e) => !data.deletedEventIds.includes(e.id))
+            .map((e) => {
+                const merged = { ...e, ...data.eventPatches[e.id] };
+                const society = merged.societyId ? societyById.get(merged.societyId) : undefined;
 
-            return {
-                ...merged,
-                hostName: society?.name ?? merged.hostName,
-                image: merged.image ?? society?.image ?? FALLBACK_IMAGE,
-            };
-        });
-    }, [societies, data.createdEvents, data.eventPatches]);
+                return {
+                    ...merged,
+                    hostName: society?.name ?? merged.hostName,
+                    image: merged.image ?? society?.image ?? FALLBACK_IMAGE,
+                };
+            });
+    }, [societies, data.createdEvents, data.eventPatches, data.deletedEventIds]);
 
 
     // Search and retrieval functions for societies and events
@@ -142,6 +145,18 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
         }));
     };
 
+    const deleteEvent = (id: string) => {
+        setData((prev) => {
+            const isCreated = prev.createdEvents.some((e) => e.id === id);
+            return {
+                ...prev,
+                createdEvents: prev.createdEvents.filter((e) => e.id !== id),
+                deletedEventIds: isCreated
+                ? prev.deletedEventIds : [...prev.deletedEventIds, id],
+            };
+        });
+    };
+
     const resetDemoData = () => setData(EMPTY_DATA);
 
     return (
@@ -156,7 +171,8 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                 updateSociety,
                 createEvent,
                 updateEvent,
-                resetDemoData
+                resetDemoData,
+                deleteEvent,
             }}
         >
             {children}
