@@ -151,7 +151,7 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                 societies,
                 events,
                 getSociety,
-                getEvent, 
+                getEvent,
                 getEventsForSociety,
                 updateSociety,
                 createEvent,
@@ -159,7 +159,7 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                 resetDemoData
             }}
         >
-            Ï           {children}
+            {children}
         </SocietyDataContext.Provider>
     );
 }

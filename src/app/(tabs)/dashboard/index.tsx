@@ -68,6 +68,13 @@ export default function DashboardScreen() {
                             <Ionicons name="eye-outline" size={16} color="#111827" />
                             <Text style={styles.secondaryBtnText}>Student preview</Text>
                         </Pressable>
+                        <Pressable
+                        style={styles.secondaryBtn}
+                        onPress={() => router.push('/(tabs)/dashboard/edit-society')}
+                        >
+                            <Ionicons name="pencil-outline" size={16} color="#111827" />
+                            <Text style={styles.secondaryBtnText}>Edit info</Text>
+                        </Pressable>
                     </View>
                 </View>
 

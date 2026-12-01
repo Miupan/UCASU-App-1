@@ -18,6 +18,11 @@ export default function DashboardLayout() {
             <Stack.Screen name="preview" options={{
                 headerShown: false
             }} />
+
+            <Stack.Screen name="edit-society" options={{
+                title: 'Edit society', contentStyle: { backgroundColor: '#F2F2F2' }
+            }}
+            />
         </Stack>
     );
 
