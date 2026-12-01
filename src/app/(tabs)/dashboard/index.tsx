@@ -3,12 +3,17 @@ import { useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useSocietyData } from '@/context/society-data-context';
 import { useMySociety } from '@/hooks/use-my-society';
+
+
 
 
 export default function DashboardScreen() {
     const router = useRouter();
     const { society, events } = useMySociety();
+
+    const { resetDemoData } = useSocietyData();
 
     if (!society) {
         return (
@@ -119,6 +124,16 @@ export default function DashboardScreen() {
                         </Pressable>
                     ))
                 )}
+
+{/* For testing: clears every saved change on this device */}
+                <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={resetDemoData}
+                style={styles.resetBtn}
+                >
+                    <Text style={styles.resetText}>Reset demo data</Text>
+                </Pressable>
             </ScrollView>
         </SafeAreaView>
     );
@@ -200,5 +215,8 @@ const styles = StyleSheet.create({
                 backgroundColor: '#0D9488',
             },
             primaryBtnText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
+
+            resetBtn: { alignSelf: 'center', marginTop: 18, padding: 8 },
+            resetText: { fontSize: 12, color: '#64748B', textDecorationLine: 'underline' },
     });
 
