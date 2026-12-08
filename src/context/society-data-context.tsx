@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import type { SocietyAnnouncement } from '@/data/announcement';
 import { CAMPUS_EVENTS, type CampusEvent } from '@/data/events';
 
 import {
@@ -23,11 +24,14 @@ export type NewEventInput = Omit<StoredEvent, 'id' | 'hostName' | 'societyId'> &
     societyId: string;
 };
 
+export type NewAnnouncementInput = Omit<SocietyAnnouncement, 'id' | 'createdAt'>;
+
 // Context and provider for managing society and event data
 type SocietyDataContextValue = {
     isReady: boolean;
     societies: Society[];
     events: CampusEvent[];
+    announcements: SocietyAnnouncement[];
     getSociety: (id?: string) => Society | undefined;
     getEvent: (id?: string) => CampusEvent | undefined;
     getEventsForSociety: (societyId: string) => CampusEvent[];
@@ -36,6 +40,10 @@ type SocietyDataContextValue = {
     updateEvent: (id: string, patch: EventPatch) => void;
     deleteEvent: (id: string) => void;
     resetDemoData: () => void;
+
+    getAnnouncementsForSociety: (societyId: string) => SocietyAnnouncement[];
+    createAnnouncement: (input: NewAnnouncementInput) => string;
+    deleteAnnouncement: (id: string) => void;
 };
 
 const SocietyDataContext = createContext<SocietyDataContextValue | null>(null);
@@ -103,6 +111,11 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
             });
     }, [societies, data.createdEvents, data.eventPatches, data.deletedEventIds]);
 
+    // Sort announcements by creation date, newest first
+    const announcements = useMemo(
+        () => [...data.announcements].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+        [data.announcements]
+    );
 
     // Search and retrieval functions for societies and events
     const getSociety = (id?: string) => societies.find((s) => s.id === id);
@@ -110,6 +123,8 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
     const getEventsForSociety = (societyId: string) =>
         events.filter((e) => e.societyId === societyId);
 
+    const getAnnouncementsForSociety = (societyId: string) =>
+        announcements.filter((a) => a.societyId === societyId);
 
     // Every change goes through setData(prev => ...) based on the latest state
     const updateSociety = (id: string, patch: SocietyPatch) => {
@@ -157,6 +172,23 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
         });
     };
 
+    const createAnnouncement = (input: NewAnnouncementInput) => {
+        const id = `ann-${Date.now()}`;
+        const createdAt = new Date().toISOString();
+        setData((prev) => ({
+            ...prev,
+            announcements: [...prev.announcements, { ...input, id, createdAt }],
+        }));
+        return id;
+    };
+
+    const deleteAnnouncement = (id: string) => {
+        setData((prev) => ({
+            ...prev,
+            announcements: prev.announcements.filter((a) => a.id !== id),
+        }));
+    };
+
     const resetDemoData = () => setData(EMPTY_DATA);
 
     return (
@@ -165,12 +197,16 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                 isReady,
                 societies,
                 events,
+                announcements,
                 getSociety,
                 getEvent,
                 getEventsForSociety,
+                getAnnouncementsForSociety,
                 updateSociety,
                 createEvent,
                 updateEvent,
+                createAnnouncement,
+                deleteAnnouncement,
                 resetDemoData,
                 deleteEvent,
             }}

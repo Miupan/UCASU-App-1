@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import type { SocietyAnnouncement } from './announcement';
 import type { CampusEvent } from './events';
 import type { Society } from './societies';
 
@@ -17,6 +18,7 @@ export type PersistedData = {
     eventPatches: Record<string, EventPatch>;
     createdEvents: StoredEvent[];
     deletedEventIds: string[];
+    announcements: SocietyAnnouncement[];
 };
 
 // Default empty data structure for persistence
@@ -25,6 +27,8 @@ export const EMPTY_DATA: PersistedData = {
     eventPatches: {},
     createdEvents: [],
     deletedEventIds: [],
+    announcements: [],
+
 };
 
 // Loading persisted data from AsyncStorage
