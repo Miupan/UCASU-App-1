@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   suText: { color: '#3EC1B3', fontWeight: '800', fontSize: 13 },
-  scrollContent: { paddingBottom: 40 },
+  scrollContent: { paddingBottom: 120 },
   hero: {
     height: 210,
     justifyContent: 'center',
