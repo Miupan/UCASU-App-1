@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { Alert, Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
-import type { AnnouncementTag } from "@/data/announcement";
+import type { AnnouncementTag, SocietyAnnouncement } from "@/data/announcement";
 
 
 export const TAG_STYLES: Record<AnnouncementTag, { bg: string; text: string }> 
