@@ -27,6 +27,14 @@ export default function DashboardLayout() {
                 title: 'Event', contentStyle: { backgroundColor: '#F2F2F2' }
             }}
             />
+            <Stack.Screen name="announcement-new" options={{
+                title: 'New announcement', contentStyle: { backgroundColor: '#F2F2F2' }
+            }}
+            />
+            <Stack.Screen name="announcements" options={{
+                headerShown: false
+            }}
+            />
         </Stack>
     );
 
