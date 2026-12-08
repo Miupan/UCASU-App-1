@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
+  Image,
   Linking,
   Pressable,
   SafeAreaView,
@@ -11,7 +12,13 @@ import {
   View,
 } from 'react-native';
 
+import {
+  AnnouncementCard,
+  formatPostedAt,
+} from '@/components/dashboard/announement-card';
+
 import { useAuth } from '@/context/auth-context';
+import { useSocietyData } from '@/context/society-data-context';
 
 type Announcement = {
   id: string;
@@ -87,6 +94,12 @@ export default function HomeScreen() {
   const [selectedCampus, setSelectedCampus] = useState<(typeof CAMPUSES)[number]>('All');
 
   const firstName = currentUser.name.split(' ')[0];
+
+  const { announcements: societyPosts, getSociety } = useSocietyData();
+
+  const visibleSocietyPosts = societyPosts.filter((post) => 
+    selectedCampus === 'All' || getSociety(post.societyId)?.campus === selectedCampus
+  ).slice(0, 3);
 
   const visibleAnnouncements = useMemo(() => {
     if (selectedCampus === 'All') {
@@ -169,6 +182,40 @@ export default function HomeScreen() {
         </ScrollView>
 
         <View style={styles.cardList}>
+                    {/* Society posts first, newest first */}
+          {visibleSocietyPosts.map((post) => {
+            const society = getSociety(post.societyId);
+            if (!society) return null;
+            return (
+              <AnnouncementCard
+                key={post.id}
+                announcement={post}
+                meta={`${society.campus} • ${formatPostedAt(post.createdAt)}`}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(tabs)/clubs/society/[id]',
+                      params: { id: society.id },
+                    })
+                  }
+                  style={({ pressed }) => [styles.societyFooter, pressed && styles.pressed]}
+                >
+                  <Image
+                    source={society.image}
+                    style={[styles.societyLogo, { backgroundColor: society.bg }]}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.societyName} numberOfLines={1}>
+                    {society.name}
+                  </Text>
+                  <Text style={styles.viewSociety}>View society</Text>
+                  <Ionicons name="chevron-forward" size={14} color="#0F766E" />
+                </Pressable>
+              </AnnouncementCard>
+            );
+          })}
           {visibleAnnouncements.map((item) => (
             <Pressable
               key={item.id}
@@ -208,7 +255,7 @@ const styles = StyleSheet.create({
   content: {
     padding: 18,
     paddingTop: 20,
-    paddingBottom: 36,
+    paddingBottom: 120,
   },
   header: {
     flexDirection: 'row',
@@ -373,4 +420,16 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.85,
   },
+    societyFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+  },
+  societyLogo: { width: 24, height: 24, borderRadius: 6 },
+  societyName: { flex: 1, fontSize: 13, fontWeight: '600', color: '#0F172A' },
+  viewSociety: { fontSize: 13, fontWeight: '600', color: '#0F766E' },
 });
