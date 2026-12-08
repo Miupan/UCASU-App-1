@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { TAG_STYLES } from '@/components/dashboard/announement-card';
 import { FormField } from '@/components/dashboard/form-field';
@@ -21,34 +21,43 @@ export default function NewAnnouncementScreen() {
     const [tag, setTag] = useState<AnnouncementTag>('General');
     const [imageUri, setImageUri] = useState<string | undefined>();
 
+    // True while the photo library is opening or the user is choosing.
+    const [isPicking, setIsPicking] = useState(false);
+
     if (!society) return null;
 
     const canPost = title.trim().length > 0;
 
     const pickImage = async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images'],
-            allowsEditing: true,
-            aspect: [16, 9],
-            quality: 0.8,
-        });
-        if (!result.canceled) {
-            setImageUri(result.assets[0].uri);
+        if (isPicking) return; // ignore extra taps while the library is opening
+        setIsPicking(true);
+        try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['images'],
+                allowsEditing: true,
+                aspect: [16, 9],
+                quality: 0.8,
+            });
+            if (!result.canceled) {
+                setImageUri(result.assets[0].uri);
+            }
+        } finally {
+            setIsPicking(false);
         }
     };
 
     const handlePost = () => {
         if (!canPost) return;
-        createAnnouncement({ 
+        createAnnouncement({
             societyId: society.id,
-        tag,
-        title: title.trim(),
-        message: message.trim(),
-        imageUri,
+            tag,
+            title: title.trim(),
+            message: message.trim(),
+            imageUri,
         });
         router.back();
     };
-        return (
+    return (
         <KeyboardAvoidingView
             style={styles.flex}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -113,9 +122,29 @@ export default function NewAnnouncementScreen() {
                             </Pressable>
                         </View>
                     ) : (
-                        <Pressable accessibilityRole="button" onPress={pickImage} style={styles.photoBtn}>
-                            <Ionicons name="image-outline" size={20} color="#0D9488" />
-                            <Text style={styles.photoBtnText}>Add a photo</Text>
+
+                        // The button that opens the library.
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityState={{ busy: isPicking, disabled: isPicking }}
+                            disabled={isPicking}
+                            onPress={pickImage}
+                            style={({ pressed }) => [
+                                styles.photoBtn,
+                                (pressed || isPicking) && styles.photoBtnActive,
+                            ]}
+                        >
+                            {isPicking ? (
+                                <>
+                                    <ActivityIndicator color="#0D9488" />
+                                    <Text style={styles.photoBtnText}>Opening photo library…</Text>
+                                </>
+                            ) : (
+                                <>
+                                    <Ionicons name="image-outline" size={20} color="#0D9488" />
+                                    <Text style={styles.photoBtnText}>Add a photo</Text>
+                                </>
+                            )}
                         </Pressable>
                     )}
                 </View>
@@ -187,4 +216,5 @@ const styles = StyleSheet.create({
     },
     saveBtnDisabled: { backgroundColor: '#99D5CF' },
     saveText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+    photoBtnActive: { backgroundColor: '#F0FDFA', borderColor: '#0D9488' },
 });
