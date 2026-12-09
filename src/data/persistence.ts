@@ -19,6 +19,9 @@ export type PersistedData = {
     createdEvents: StoredEvent[];
     deletedEventIds: string[];
     announcements: SocietyAnnouncement[];
+    closedSocietyIds: string[]; // not accepting new members
+    archivedSocietyIds: string[]; // no longer active, but still viewable
+    deletedSocietyIds: string[]; // removed from the app entirely
 };
 
 // Default empty data structure for persistence
@@ -28,7 +31,9 @@ export const EMPTY_DATA: PersistedData = {
     createdEvents: [],
     deletedEventIds: [],
     announcements: [],
-
+    closedSocietyIds: [],
+    archivedSocietyIds: [],
+    deletedSocietyIds: []
 };
 
 // Loading persisted data from AsyncStorage
