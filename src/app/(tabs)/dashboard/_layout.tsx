@@ -5,7 +5,6 @@ export default function DashboardLayout() {
     const { currentUser } = useAuth();
 
 
-    // Hiding the dashboard tab for users who are not presidents or do not belong to a society. Redirecting them to the profile page instead.
     const isPresident = currentUser.role === 'president' && !!currentUser.societyId;
     const isStaff = currentUser.role === 'staff';
 

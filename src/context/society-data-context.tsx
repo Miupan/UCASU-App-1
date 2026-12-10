@@ -20,6 +20,9 @@ import { SU_ANNOUNCEMENTS, type SuAnnouncement } from '@/data/su-announcements';
 // Fallback image for societies without a specific image
 const FALLBACK_IMAGE = require('../../assets/images/icon.png');
 
+
+export type SocietyStatus = 'active' | 'closed' | 'archived';
+
 // What the event form passes in, id and hostName are filled in here
 export type NewEventInput = Omit<StoredEvent, 'id' | 'hostName' | 'societyId'> &
 {
@@ -58,6 +61,7 @@ type SocietyDataContextValue = {
     suAnnouncements: SuAnnouncement[];
     createSuAnnouncement: (input: NewSuAnnouncementInput) => string;
     deleteSuAnnouncement: (id: string) => void;
+    getSocietyStatus: (id: string) => SocietyStatus;
 };
 
 const SocietyDataContext = createContext<SocietyDataContextValue | null>(null);
@@ -197,6 +201,10 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
     const isSocietyClosed = (id: string) => data.closedSocietyIds.includes(id);
     const isSocietyArchived = (id: string) => data.archivedSocietyIds.includes(id);
 
+     // Archived wins over closed, closed wins over active.
+    const getSocietyStatus = (id: string): SocietyStatus => 
+        isSocietyArchived(id) ? 'archived' : isSocietyClosed(id) ? 'closed' : 'active';
+
     // Every change goes through setData(prev => ...) based on the latest state
     const updateSociety = (id: string, patch: SocietyPatch) => {
         setData((prev) => ({
@@ -208,6 +216,7 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
             },
         }));
     };
+
 
     const createEvent = (input: NewEventInput) => {
         const id = `evt-${Date.now()}`;
@@ -336,6 +345,7 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                 suAnnouncements,
                 createSuAnnouncement,
                 deleteSuAnnouncement,
+                getSocietyStatus,
             }}
         >
             {children}
