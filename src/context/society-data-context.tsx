@@ -15,6 +15,8 @@ import {
 
 import { SOCIETIES, type Society } from '@/data/societies';
 
+import { SU_ANNOUNCEMENTS, type SuAnnouncement } from '@/data/su-announcements';
+
 // Fallback image for societies without a specific image
 const FALLBACK_IMAGE = require('../../assets/images/icon.png');
 
@@ -25,6 +27,8 @@ export type NewEventInput = Omit<StoredEvent, 'id' | 'hostName' | 'societyId'> &
 };
 
 export type NewAnnouncementInput = Omit<SocietyAnnouncement, 'id' | 'createdAt'>;
+
+export type NewSuAnnouncementInput = Omit<SuAnnouncement, 'id' | 'createdAt' | 'date'>;
 
 // Context and provider for managing society and event data
 type SocietyDataContextValue = {
@@ -51,6 +55,9 @@ type SocietyDataContextValue = {
     archiveSociety: (id: string) => void;
     restoreSociety: (id: string) => void;
     deleteSociety: (id: string) => void;
+    suAnnouncements: SuAnnouncement[];
+    createSuAnnouncement: (input: NewSuAnnouncementInput) => string;
+    deleteSuAnnouncement: (id: string) => void;
 };
 
 const SocietyDataContext = createContext<SocietyDataContextValue | null>(null);
@@ -137,6 +144,40 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
         () => [...data.announcements].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
         [data.announcements]
     );
+
+
+    // Newest staff posts first
+    const suAnnouncements = useMemo(
+        () => [
+            ...[...data.suAnnouncements].sort((a, b) => 
+            (b.createdAt ?? '').localeCompare(a.createdAt ?? '')),
+        ...SU_ANNOUNCEMENTS,
+].filter((a) => !data.deletedSuAnnouncementIds.includes(a.id)),
+        [data.suAnnouncements, data.deletedSuAnnouncementIds]
+    );
+
+    const createSuAnnouncement = (input: NewSuAnnouncementInput) => {
+        const id = `su-${Date.now()}`;
+        const createdAt = new Date().toISOString();
+        setData((prev) => ({ ...prev, suAnnouncements: 
+            [...prev.suAnnouncements, { ...input, id, createdAt }] }));
+            return id;
+    };
+
+    const deleteSuAnnouncement = (id: string) => {
+        setData((prev) => {
+            const isCreated = prev.suAnnouncements.some((a) => a.id === id);
+            return {
+                ...prev,
+                suAnnouncements: 
+                prev.suAnnouncements.filter((a) => a.id !== id),
+                deletedSuAnnouncementIds: isCreated
+
+                ? prev.deletedSuAnnouncementIds
+                : addId(prev.deletedSuAnnouncementIds, id),
+            };
+        });
+    };
 
     // Home feed: posts from archived societies are hidden, and posts from deleted societies are hidden too
     const announcements = useMemo(
@@ -291,7 +332,10 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                 setSocietyClosed,
                 archiveSociety,
                 restoreSociety,
-                deleteSociety
+                deleteSociety,
+                suAnnouncements,
+                createSuAnnouncement,
+                deleteSuAnnouncement,
             }}
         >
             {children}
