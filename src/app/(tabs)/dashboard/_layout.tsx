@@ -6,8 +6,12 @@ export default function DashboardLayout() {
 
 
     // Hiding the dashboard tab for users who are not presidents or do not belong to a society. Redirecting them to the profile page instead.
-    if (currentUser.role !== 'president' || !currentUser.societyId) {
-        return <Redirect href="/(tabs)/profile" />;
+    const isPresident = currentUser.role === 'president' && !!currentUser.societyId;
+    const isStaff = currentUser.role === 'staff';
+
+    // If the user is not a president or staff, redirect them to the profile page.
+    if (!isPresident && !isStaff) {
+        return <Redirect href="/profile" />;
     }
 
     return (
