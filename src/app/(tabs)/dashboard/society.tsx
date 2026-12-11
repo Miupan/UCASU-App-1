@@ -47,7 +47,7 @@ export default function StaffSocietyScreen() {
     const confirmArchive = () => {
         Alert.alert(
             `Archive ${society.name}?`,
-            "Student won't see it, its events or its announcements.You can restore it anytime.",
+            "Student won't see it, its events or its announcements. You can restore it anytime.",
             [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'Archive', onPress:  () => archiveSociety(society.id) },
@@ -55,8 +55,28 @@ export default function StaffSocietyScreen() {
         );
     };
 
+    // "1 event", "3 events"
+    const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+    const confirmDelete= () => {
+        Alert.alert(
+            `Delete ${society.name}?`,
+            `This permanently removes the society, its ${count(events.length, 'event')} and ${count(announcements.length, 'announcement')} for everyone. This can't be undone.`,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Delete', 
+                    style: 'destructive', // The button is red
+                    onPress:  () => {
+                        router.back();
+                        deleteSociety(society.id);
+                    },
+                    },
+            ]
+        );
+    };
+
     const openStaffActions = () => {
-        const toggleLabel = isClosed ? 'Start accepting newa members' : 'Stop accepting new members';
+        const toggleLabel = isClosed ? 'Start accepting new members' : 'Stop accepting new members';
         const toggle = () => setSocietyClosed(society.id, !isClosed);
         const title = `Staff actions · ${society.name}`;
         const message = 'Students see these changes right away.';
@@ -123,7 +143,37 @@ export default function StaffSocietyScreen() {
                 </Text>
 
                 { /* Archived societies are view-only */}
-                {!isArchived && (
+                {isArchived ? (
+                    <View style={styles.archivedBox}>
+                        <View style={styles.archivedHead}>
+                            <Ionicons name="archive-outline" size={20} color="#334155" />
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.archivedTitle}>Hidden from students</Text>
+                                <Text style={styles.archivedSub}>
+                                    Its events and announcements stay saved until you restore or delete it.
+                                </Text>
+                            </View>
+                        </View>
+                        <View style={styles.archivedBtns}>
+                            <Pressable
+                                accessibilityRole="button"
+                                onPress={() => restoreSociety(society.id)}
+                                style={({ pressed }) => [styles.boxBtn, styles.restoreBtn, pressed && styles.pressed]}
+                            >
+                                <Ionicons name="arrow-undo-outline" size={18} color="#FFFFFF" />
+                                <Text style={styles.restoreText}>Restore</Text>
+                            </Pressable>
+                            <Pressable
+                                accessibilityRole="button"
+                                onPress={confirmDelete}
+                                style={({ pressed }) => [styles.boxBtn, styles.deleteBtn, pressed && styles.pressed]}
+                            >
+                                <Ionicons name="trash-outline" size={18} color="#B91C1C" />
+                                <Text style={styles.deleteText}>Delete</Text>
+                            </Pressable>
+                        </View>
+                    </View>
+                ) : (
                     <View style={styles.actions}>
                         <ActionButton
                             icon="pencil-outline"
@@ -299,4 +349,20 @@ const styles = StyleSheet.create({
     eventTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
     annList: { gap: 10 },
     empty: { fontSize: 13, color: '#64748B', paddingVertical: 6 },
+    archivedBox: {
+        marginTop: 16, gap: 12, padding: 14, borderRadius: 14,
+        backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#CBD5E1',
+    },
+    archivedHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+    archivedTitle: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
+    archivedSub: { fontSize: 12.5, lineHeight: 17, color: '#475569', marginTop: 2 },
+    archivedBtns: { flexDirection: 'row', gap: 10 },
+    boxBtn: {
+        flex: 1, height: 44, borderRadius: 10,
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+    },
+    restoreBtn: { backgroundColor: '#0D9488' },
+    restoreText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+    deleteBtn: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#FCA5A5' },
+    deleteText: { fontSize: 14, fontWeight: '700', color: '#B91C1C' },
 });

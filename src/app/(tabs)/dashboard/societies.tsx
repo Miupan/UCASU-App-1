@@ -63,8 +63,7 @@ getSocietyStatus(s.id) === filter);
                             style={[styles.filterChip, selected && styles.filterChipSelected]}
                             >
                                 <Text style={[styles.filterText, selected && styles.filterTextSelected]}>
-                                    {FILTER_LABELS[f]}
-                                    {countOf(f)}
+                                    {FILTER_LABELS[f]} {countOf(f)}
                                 </Text>
                             </Pressable>
                         );
