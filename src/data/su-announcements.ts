@@ -66,3 +66,11 @@ export const SU_ANNOUNCEMENTS: SuAnnouncement[] = [
     url: 'https://www.ucasu.com',
   },
 ];
+
+export const SU_HOST_NAME = "UCA Students' Union";
+
+// SU events have no society and the SU as host
+// evt-2 also has no society, but it's hosted by Print & Editorial, so it isn't one
+export function isSuEvent(event: { societyId?: string; hostName: string}) {
+    return !event.societyId && event.hostName === SU_HOST_NAME;
+}

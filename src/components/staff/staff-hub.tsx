@@ -71,8 +71,14 @@ export function StaffHubScreen() {
                 </Pressable>
 
                 { /* SU posts and SU events */}
-<View style={styles.tileGrid}>
-                    <View style={styles.smallTile}>
+                <View style={styles.tileGrid}>
+                    <Pressable
+                        accessibilityRole="button"
+                        onPress={() =>
+                            router.push('/(tabs)/dashboard/su-posts')}
+                        style={({ pressed }) =>
+                            [styles.smallTile, pressed && styles.pressed]}
+                    >
                         <View style={[styles.iconBubble, { backgroundColor: '#DBEAFE' }]}>
                             <Ionicons name="megaphone-outline" size={18} color="#1D4ED8" />
                         </View>
@@ -81,7 +87,7 @@ export function StaffHubScreen() {
                         <Text style={styles.smallTileSub} numberOfLines={2}>
                             {latestPost ? `Latest: ${latestPost.title}` : 'No posts yet'}
                         </Text>
-                    </View>
+                    </Pressable>
 
                     <View style={styles.smallTile}>
                         <View style={[styles.iconBubble, { backgroundColor: '#EDE9FE' }]}>
@@ -93,6 +99,21 @@ export function StaffHubScreen() {
                             {nextEvent ? `Next: ${nextEvent.dateLabel}, ${nextEvent.title}` : 'No events yet'}
                         </Text>
                     </View>
+                </View>
+
+                { /* Quick actions */ }
+                <Text style={styles.sectionTitle}>Quick actions</Text>
+                <View style={styles.quickRow}>
+                    <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                        router.push('/(tabs)/dashboard/su-post-new')}
+                        style={({ pressed }) =>
+                        [styles.quickBtn, pressed && styles.pressed]}
+                        >
+                            <Ionicons name="megaphone-outline" size={18} color="#0F766E" />
+                            <Text style={styles.quickText}>New SU post</Text>
+                        </Pressable>
                 </View>
 
                 {/* For testing: clears every saved change on this device */}
@@ -136,4 +157,11 @@ const styles = StyleSheet.create({
 
     resetBtn: { alignSelf: 'center', marginTop: 18, padding: 8 },
     resetText: { fontSize: 12, color: '#64748B', textDecorationLine: 'underline' },
+        sectionTitle: { fontSize: 18, fontWeight: '700', color: '#0F172A', marginTop: 22, marginBottom: 10 },
+    quickRow: { flexDirection: 'row', gap: 12 },
+    quickBtn: {
+        flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+        height: 48, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0',
+    },
+    quickText: { fontSize: 14, fontWeight: '700', color: '#0F766E' },
 });
