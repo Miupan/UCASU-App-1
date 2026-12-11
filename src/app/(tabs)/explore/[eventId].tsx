@@ -13,6 +13,7 @@ import {
 // REMOVE: import { CAMPUS_EVENTS } from '@/data/events';
 
 import { useSocietyData } from '@/context/society-data-context';
+import { formatEventDate } from '@/utils/formatEventDate';
 
 export default function EventDetailScreen() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
@@ -102,7 +103,7 @@ export default function EventDetailScreen() {
           <View style={styles.infoCard}>
             <View style={styles.infoRow}>
               <Ionicons name="calendar-outline" size={18} color="#26B5A8" />
-              <Text style={styles.infoText}>{event.dateLabel}</Text>
+              <Text style={styles.infoText}>{formatEventDate(event.startsAt)}</Text>
             </View>
             <View style={styles.infoRow}>
               <Ionicons name="location-outline" size={18} color="#26B5A8" />

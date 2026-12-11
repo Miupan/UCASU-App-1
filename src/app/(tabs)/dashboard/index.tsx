@@ -12,6 +12,7 @@ import {
     AnnouncementCard,
     confirmDeleteAnnouncement,
 } from '@/components/dashboard/announement-card';
+import { formatEventDate } from '@/utils/formatEventDate';
 
 
 
@@ -132,7 +133,7 @@ function DashboardScreen() {
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.cardTitle}>{ev.title}</Text>
                                 <Text style={styles.meta}>
-                                    {ev.dateLabel} · {ev.venue}
+                                    {formatEventDate(ev.startsAt)} · {ev.venue}
                                 </Text>
                             </View>
                             <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />

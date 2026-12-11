@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 
 import { FormField } from '@/components/dashboard/form-field';
+import { EventDateTimeField } from '@/components/EventDateTimeField';
 import { useSocietyData } from '@/context/society-data-context';
 import type { CampusEvent } from '@/data/events';
 import { useMySociety } from '@/hooks/use-my-society';
@@ -52,7 +53,10 @@ export default function EventFormScreen() {
 
     const [title, setTitle] = useState(existing?.title ?? '');
     const [venue, setVenue] = useState(existing?.venue ?? '');
-    const [dateLabel, setDateLabel] = useState(existing?.dateLabel ?? '');
+    const [startsAt, setStartsAt] = useState<Date>(() => {
+        const saved = existing ? new Date(existing.startsAt) : null;
+        return saved && !Number.isNaN(saved.getTime()) ? saved : nextFullHour();
+    });
     const [price, setPrice] = useState(existing ? String(existing.price) : '0');
     const [category, setCategory] = useState<CampusEvent['category']>(
         existing?.category ?? 'Social'
@@ -90,11 +94,11 @@ export default function EventFormScreen() {
         };
 
     const handleSave = () => {
-        console.log('save pressed', { title, venue, dateLabel, price });
+        console.log('save pressed', { title, venue, startsAt, price });
 
         const priceNum = Number(price);
-        if (!title.trim() || !venue.trim() || !dateLabel.trim()) {
-            setError('Title, venue and date are required.');
+        if (!title.trim() || !venue.trim()) {
+            setError('Title and venue are required.');
             return;
         }
         if (price.trim() === '' || Number.isNaN(priceNum) || priceNum < 0) {
@@ -105,7 +109,7 @@ export default function EventFormScreen() {
         const fields = {
             title: title.trim(),
             venue: venue.trim(),
-            dateLabel: dateLabel.trim(),
+            startsAt: startsAt.toISOString(),
             price: priceNum,
             category,
             description: description.trim(),
@@ -169,12 +173,11 @@ export default function EventFormScreen() {
                 />
 
                 <View style={styles.row}>
-                    <View style={styles.flex}>
-                        <FormField
+                    <View style={styles.dateCol}>
+                        <EventDateTimeField
                             label="Date and time"
-                            value={dateLabel}
-                            onChangeText={setDateLabel}
-                            placeholder="Fri 27 Nov · 9:00 AM"
+                            value={startsAt}
+                            onChange={setStartsAt}
                         />
                     </View>
                     <View style={styles.flex}>
@@ -303,6 +306,7 @@ const styles = StyleSheet.create({
     content: { padding: 18, paddingBottom: 120, gap: 14 },
     message: { padding: 18, fontSize: 14, color: '#334155' },
     row: { flexDirection: 'row', gap: 10 },
+    dateCol: { flex: 2 }, // wider than price so the full date fits
     field: { gap: 6 },
     label: { fontSize: 13, fontWeight: '600', color: '#334155' },
     chipRow: { flexDirection: 'row', gap: 8 },
