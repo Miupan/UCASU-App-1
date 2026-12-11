@@ -17,11 +17,12 @@ import { useSocietyData } from '@/context/society-data-context';
 export default function EventDetailScreen() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const router = useRouter();
-  const { getEvent } = useSocietyData();
+  const { events } = useSocietyData();
   const [saved, setSaved] = useState(false);
   const [rsvped, setRsvped] = useState(false);
 
-  const event = getEvent(eventId);
+  // Search the student list, so events of archived societies show as "not found"
+  const event = events.find((e) => e.id === eventId);
 
   if (!event) {
     return (

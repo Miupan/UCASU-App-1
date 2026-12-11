@@ -25,13 +25,15 @@ type Props = {
 export default function SocietyDetailScreen({ isPreview = false }: Props) {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { getSociety, getEventsForSociety, getAnnouncementsForSociety } = useSocietyData();
+  const { getSociety, getEventsForSociety, getAnnouncementsForSociety, isSocietyArchived, isSocietyClosed } = useSocietyData();
   const [saved, setSaved] = useState(false);
   const [reminders, setReminders] = useState(true);
 
   const society = getSociety(id);
 
-  if (!society) {
+  const isHidden = !!society && !isPreview && isSocietyArchived(society.id);
+
+  if (!society || isHidden) {
     return (
       <View style={styles.centered}>
         <Text>Society not found.</Text>
@@ -106,13 +108,31 @@ export default function SocietyDetailScreen({ isPreview = false }: Props) {
               </Text>
               <Text style={styles.priceSub}>Membership · per year</Text>
             </View>
-            <Pressable
-              disabled={isPreview}
-              style={[styles.joinBtn, isPreview && styles.joinBtnPreview]}
-            >
-              <Text style={[styles.joinBtnText, isPreview && styles.joinBtnTextPreview]}>Join society</Text>
-            </Pressable>
+
+            {isSocietyClosed(society.id) ? (
+              <View
+                accessible
+                accessibilityRole="button"
+                accessibilityState={{ disabled: true }}
+                style={styles.closedBtn}
+              >
+                <Ionicons name="lock-closed-outline" size={16} color="#475569" />
+                <Text style={styles.closedBtnText}>Not accepting members</Text>
+              </View>
+            ) : (
+              <Pressable
+                disabled={isPreview}
+                style={[styles.joinBtn, isPreview && styles.joinBtnPreview]}
+              >
+                <Text style={[styles.joinBtnText, isPreview && styles.joinBtnTextPreview]}>Join society</Text>
+              </Pressable>
+            )}
           </View>
+          {isSocietyClosed(society.id) && (
+            <Text style={styles.closedNote}>
+              This society isn&apos;t taking new members right now. Save it to hear when it reopens.
+            </Text>
+          )}
 
           {/* About */}
           <Text style={styles.sectionHeading}>About</Text>
@@ -349,5 +369,19 @@ const styles = StyleSheet.create({
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44 },
   seeAllText: { fontSize: 13, fontWeight: '600', color: '#0F766E' },
   announcementList: { gap: 10, marginBottom: 16 },
+
+  closedBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    backgroundColor: '#F1F5F9',
+  },
+  closedBtnText: { fontSize: 13, fontWeight: '700', color: '#475569' },
+  closedNote: { fontSize: 13, lineHeight: 18, color: '#475569', marginTop: -8, marginBottom: 20 },
 
 });
