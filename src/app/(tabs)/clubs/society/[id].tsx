@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 
 import { AnnouncementCard } from '@/components/dashboard/announement-card';
+import { formatEventDate } from '@/utils/formatEventDate';
 
 type Props = {
   // Shown from the president dashboard: add a banner and turns off actions
@@ -180,7 +181,7 @@ export default function SocietyDetailScreen({ isPreview = false }: Props) {
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.eventTitle}>{ev.title}</Text>
-                  <Text style={styles.eventMeta}>{ev.dateLabel} · {ev.venue} · {ev.price === 0 ? 'Free' :
+                  <Text style={styles.eventMeta}>{formatEventDate(ev.startsAt)} · {ev.venue} · {ev.price === 0 ? 'Free' :
                     `£${ev.price.toFixed(2)}`}
                   </Text>
                 </View>
