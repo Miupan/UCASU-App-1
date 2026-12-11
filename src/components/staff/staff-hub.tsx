@@ -1,4 +1,5 @@
 import { useSocietyData, type SocietyStatus } from '@/context/society-data-context';
+import { isSuEvent } from '@/data/su-announcements';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -13,7 +14,7 @@ export function StaffHubScreen() {
     const countOf = (status: SocietyStatus) =>
         allSocieties.filter((s) => getSocietyStatus(s.id) === status).length;
 
-    const suEvents = events.filter((e) => !e.societyId);
+    const suEvents = events.filter(isSuEvent);
     const latestPost = suAnnouncements[0];
     const nextEvent = suEvents[0];
 
@@ -89,7 +90,11 @@ export function StaffHubScreen() {
                         </Text>
                     </Pressable>
 
-                    <View style={styles.smallTile}>
+                    <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push('/(tabs)/dashboard/su-events')}
+                    style={({ pressed }) => [ styles.smallTile, pressed && styles.pressed]}
+                    >
                         <View style={[styles.iconBubble, { backgroundColor: '#EDE9FE' }]}>
                             <Ionicons name="calendar-outline" size={18} color="#7C3AED" />
                         </View>
@@ -98,7 +103,7 @@ export function StaffHubScreen() {
                         <Text style={styles.smallTileSub} numberOfLines={2}>
                             {nextEvent ? `Next: ${nextEvent.dateLabel}, ${nextEvent.title}` : 'No events yet'}
                         </Text>
-                    </View>
+                    </Pressable>
                 </View>
 
                 { /* Quick actions */ }
@@ -114,6 +119,16 @@ export function StaffHubScreen() {
                             <Ionicons name="megaphone-outline" size={18} color="#0F766E" />
                             <Text style={styles.quickText}>New SU post</Text>
                         </Pressable>
+                        <Pressable
+                        accessibilityRole="button"
+                        onPress={() => router.push({ pathname: '/(tabs)/dashboard/event', 
+                            params: { su: '1' } })}
+                            style={({ pressed }) =>
+                            [styles.quickBtn, pressed && styles.pressed]}
+                            >
+                                <Ionicons name="calendar-outline" size={18} color="#0F766E" />
+                                <Text style={styles.quickText}>New SU event</Text>
+                            </Pressable>
                 </View>
 
                 {/* For testing: clears every saved change on this device */}

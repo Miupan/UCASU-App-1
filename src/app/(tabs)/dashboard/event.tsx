@@ -1,3 +1,5 @@
+import { useAuth } from '@/context/auth-context';
+import { isSuEvent, SU_HOST_NAME } from '@/data/su-announcements';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -27,12 +29,20 @@ function isEventCampus(value: string): value is CampusEvent['campus'] {
 
 // New event when there is no eventId in the URL, edit otherwise
 export default function EventFormScreen() {
-    const { eventId } = useLocalSearchParams<{ eventId?: string }>();
+    const { eventId, su } = useLocalSearchParams<{ eventId?: string; su?: string }>();
     const router = useRouter();
+    const { currentUser } = useAuth();
     const { society } = useMySociety();
-    const { getEvent, createEvent, updateEvent, deleteEvent } = useSocietyData();
+    const { getEvent, createEvent, createSuEvent, updateEvent, deleteEvent } = useSocietyData();
 
     const existing = getEvent(eventId);
+
+    // Staff post SU events from the hub (su=1) or edit one that already exists
+    const isSu = currentUser.role === 'staff' && (existing ? isSuEvent(existing) : su === '1');
+
+    const [campus, setCampus] = useState<CampusEvent['campus']>(existing?.campus ?? 'Farnham');
+    const [description, setDescription] = useState(existing?.description ?? '');
+    const [error, setError] =useState<string | null>(null);
 
     const [title, setTitle] = useState(existing?.title ?? '');
     const [venue, setVenue] = useState(existing?.venue ?? '');
@@ -41,17 +51,16 @@ export default function EventFormScreen() {
     const [category, setCategory] = useState<CampusEvent['category']>(
         existing?.category ?? 'Social'
     );
-    const [description, setDescription] = useState(existing?.description ?? '');
-    const [error, setError] = useState<string | null>(null);
+  
 
-    if (!society) return null;
+    if (!isSu && !society) return null;
 
     if (eventId && !existing) {
         return <Text style={styles.message}>Event not found.</Text>;
     }
 
     // Presidents can only edit their own society's events
-    if (existing && existing.societyId !== society.id) {
+    if (!isSu && existing && existing.societyId !== society?.id) {
         return <Text style={styles.message}>You can only edit your own society&apos;s events.
         </Text>;
     }
@@ -79,8 +88,10 @@ export default function EventFormScreen() {
         };
 
         if (existing) {
-            updateEvent(existing.id, fields);
-        } else {
+            updateEvent(existing.id, isSu ? {...fields, campus } : fields);
+        } else if (isSu) {
+            createSuEvent({ ...fields, campus});
+        } else if (society) {
             createEvent({
                 ...fields,
                 societyId: society.id,
@@ -116,7 +127,7 @@ export default function EventFormScreen() {
             style={styles.flex}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-            <Stack.Screen options={{ title: existing ? 'Edit event' : 'New event' }} />
+            <Stack.Screen options={{ title: existing ? 'Edit event' : isSu ? 'New SU event' : 'New event' }} />
 
             <ScrollView
                 contentInsetAdjustmentBehavior="automatic"
@@ -171,6 +182,28 @@ export default function EventFormScreen() {
                         })}
                     </View>
                 </View>
+
+                {isSu && (
+                    <View style={styles.field}>
+                        <Text style={styles.label}>Campus · hosted by {SU_HOST_NAME}</Text>
+                        <View style={styles.chipRow}>
+                            {EVENT_CAMPUSES.map((c) => {
+                                const active = c === campus;
+                                return (
+                                    <Pressable
+                                    key={c}
+                                    accessibilityRole="button"
+                                    accessibilityState={{ selected: active }}
+                                    onPress={() => setCampus(c)}
+                                    style={[styles.chip, active && styles.chipActive]}
+                                    >
+                                        <Text style={[styles.chipText, active && styles.chipTextActive]}>{c}</Text>
+                                    </Pressable>
+                                );
+                            })}
+                        </View>
+                    </View>
+                )}
 
                 <FormField
                     label="Description"

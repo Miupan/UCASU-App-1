@@ -15,7 +15,7 @@ import {
 
 import { SOCIETIES, type Society } from '@/data/societies';
 
-import { SU_ANNOUNCEMENTS, type SuAnnouncement } from '@/data/su-announcements';
+import { SU_ANNOUNCEMENTS, SU_HOST_NAME, type SuAnnouncement } from '@/data/su-announcements';
 
 // Fallback image for societies without a specific image
 const FALLBACK_IMAGE = require('../../assets/images/icon.png');
@@ -28,6 +28,9 @@ export type NewEventInput = Omit<StoredEvent, 'id' | 'hostName' | 'societyId'> &
 {
     societyId: string;
 };
+
+// SU events - SU is the host and there is no society
+export type NewSuEventInput = Omit<StoredEvent, 'id' | 'hostName' | 'societyId' >;
 
 export type NewAnnouncementInput = Omit<SocietyAnnouncement, 'id' | 'createdAt'>;
 
@@ -62,6 +65,7 @@ type SocietyDataContextValue = {
     createSuAnnouncement: (input: NewSuAnnouncementInput) => string;
     deleteSuAnnouncement: (id: string) => void;
     getSocietyStatus: (id: string) => SocietyStatus;
+    createSuEvent: (input: NewSuEventInput) => string;
 };
 
 const SocietyDataContext = createContext<SocietyDataContextValue | null>(null);
@@ -229,6 +233,15 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
         return id;
     };
 
+    const createSuEvent = (input: NewSuEventInput) => {
+        const id = `evt-${Date.now()}`;
+        setData((prev) => ({
+            ...prev,
+            createdEvents: [...prev.createdEvents, { ...input, id, hostName: SU_HOST_NAME}],
+        }));
+        return id;
+    }
+
     // Seed events and created events are both edited through eventPatches
     const updateEvent = (id: string, patch: EventPatch) => {
         setData((prev) => ({
@@ -346,6 +359,7 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                 createSuAnnouncement,
                 deleteSuAnnouncement,
                 getSocietyStatus,
+                createSuEvent,
             }}
         >
             {children}

@@ -56,6 +56,10 @@ export default function DashboardLayout() {
                 title: 'New SU post', contentStyle: { backgroundColor: '#F2F2F2' }
             }}
             />
+            <Stack.Screen name="su-events" options={{
+                title: 'SU events', headerBackTitle: 'Dashboard'
+            }}
+            />
         </Stack>
     );
 

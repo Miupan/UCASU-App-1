@@ -27,6 +27,7 @@ export default function SuPostsScreen() {
         <FlatList
             style={styles.screen}
             contentContainerStyle={styles.content}
+            contentInsetAdjustmentBehavior="automatic"
             data={suAnnouncements}
             keyExtractor={(a) => a.id}
             ListHeaderComponent={
