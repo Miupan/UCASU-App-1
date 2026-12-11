@@ -1,6 +1,7 @@
-import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
-import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useSocietyData, type SocietyStatus } from "@/context/society-data-context";
  
@@ -11,6 +12,7 @@ const FILTER_LABELS: Record<Filter, string> = { all: 'All', closed: 'Closed', ar
 
 // Every society (including archived ones) for staff to find and manage
 export default function StaffSocietiesScreen() {
+    const router = useRouter();
     const { allSocieties, getSocietyStatus } = useSocietyData();
     const [query, setQuery] = useState('');
     const [filter, setFilter] = useState<Filter>('all');
@@ -72,7 +74,14 @@ getSocietyStatus(s.id) === filter);
         }
         ListEmptyComponent={<Text style={styles.empty}>No societies match.</Text>}
         renderItem={({ item }) => (
-            <View style={styles.row}>
+            <Pressable
+            accessibilityRole="button"
+            onPress={() =>
+                router.push({ pathname: '/(tabs)/dashboard/society',
+                    params: { societyId: item.id } })
+                }
+                style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}
+                >
                 <Image source={item.image}
                 resizeMode="contain" style={[styles.logo, { backgroundColor: item.bg }]} />
                 <View style={{ flex: 1 }}>
@@ -85,7 +94,7 @@ getSocietyStatus(s.id) === filter);
                 <StatusBadge status=
                 {getSocietyStatus(item.id)} />
 
-            </View>
+            </Pressable>
         )}
         />
     );

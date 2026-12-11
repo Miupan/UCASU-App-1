@@ -1,0 +1,251 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Stack, useRouter } from 'expo-router';
+import { useState, type ComponentProps } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { AnnouncementCard, confirmDeleteAnnouncement } from '@/components/dashboard/announement-card';
+import { useSocietyData, type SocietyStatus } from '@/context/society-data-context';
+import { useMySociety } from '@/hooks/use-my-society';
+
+type Tab = 'events' | 'announcements';
+
+
+// Label and colours for the chip under the society name
+const STATUS_CHIP: Record<SocietyStatus, {
+    label: string; bg: string; fg: string;
+    dot: string
+}> = {
+    active: { label: 'Accepting members', bg: '#F0FDFA', fg: '#0F766E', dot: '#0D9488' },
+    closed: { label: 'Not accepting members', bg: '#FEF3C7', fg: '#92400E', dot: '#D97706' },
+    archived: { label: 'Archived', bg: '#E2E8F0', fg: '#334155', dot: '#64748B' },
+};
+
+
+export default function StaffSocietyScreen() {
+    const router = useRouter();
+    const { society, events, announcements } = useMySociety();
+    const { getSocietyStatus, deleteAnnouncement } = useSocietyData();
+    const [tab, setTab] = useState<Tab>('events');
+
+    if (!society) {
+        return (
+            <View style={styles.centered}>
+                <Text style={styles.meta}>Society not found.</Text>
+            </View>
+        );
+    }
+
+    const status = getSocietyStatus(society.id);
+    const isArchived = status === 'archived';
+    const chip = STATUS_CHIP[status];
+
+    // Every screen opened from here manages this society
+    const params = { societyId: society.id };
+
+    return (
+        <>
+            { /* Header = society name */}
+            <Stack.Screen options={{ title: society.name }} />
+            <ScrollView style={styles.screen}
+                contentContainerStyle={styles.content}
+                contentInsetAdjustmentBehavior="automatic">
+                { /* Profile */}
+                <View style={styles.profileRow}>
+                    <Image
+                        source={society.image}
+                        resizeMode="contain"
+                        style={[styles.logo, { backgroundColor: society.bg }]}
+                    />
+                    <View style={styles.profileText}>
+                        <Text style={styles.name}>{society.name}</Text>
+                        <Text style={styles.meta}>{society.campus} · {society.price === 0 ? 'Free' : `£${society.price.toFixed(2)} / year`}
+                        </Text>
+                        <View style={[styles.chip, {
+                            backgroundColor: chip.bg
+                        }]}>
+                            <View style={[styles.dot, { backgroundColor: chip.dot }]} />
+                            <Text style={[styles.chipText, { color: chip.fg }]}>{chip.label}</Text>
+                        </View>
+                    </View>
+                </View>
+                <Text style={styles.about}>{society.about}
+                </Text>
+
+                { /* Archived societies are view-only */}
+                {!isArchived && (
+                    <View style={styles.actions}>
+                        <ActionButton
+                            icon="pencil-outline"
+                            label="Edit info"
+                            onPress={() => router.push({
+                                pathname: '/(tabs)/dashboard/edit-society',
+                                params
+                            })}
+                        />
+                        <ActionButton
+                            icon="eye-outline"
+                            label="Preview"
+                            onPress={() => router.push({
+                                pathname: '/(tabs)/dashboard/preview',
+                                params: { id: society.id }
+                            })}
+                        />
+                        <ActionButton
+                            icon="megaphone-outline"
+                            label="New post"
+                            primary
+                            onPress={() => router.push({
+                                pathname: '/(tabs)/dashboard/announcement-new', params
+                            })}
+                        />
+                        <ActionButton
+                            icon="calendar-outline"
+                            label="New event"
+                            primary
+                            onPress={() => router.push({
+                                pathname: '/(tabs)/dashboard/event',
+                                params
+                            })}
+                        />
+
+
+                    </View>
+                )}
+
+                {/* Events / Announcements switch */}
+                <View style={styles.segment}>
+                    {(['events', 'announcements'] as const).map((t) => {
+                        const selected = t === tab;
+                        const label = t === 'events'
+                            ? `Events (${events.length})`
+                            : `Announcements (${announcements.length})`;
+                        return (
+                            <Pressable
+                                key={t}
+                                accessibilityRole="tab"
+                                accessibilityState={{ selected }}
+                                onPress={() => setTab(t)}
+                                style={[styles.segmentBtn, selected && styles.segmentBtnSelected]}
+                            >
+                                <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
+                                    {label}
+                                </Text>
+                            </Pressable>
+                        );
+                    })}
+                </View>
+
+                {tab === 'events' ? (
+                    events.length === 0 ? (
+                        <Text style={styles.empty}>No events yet.</Text>
+                    ) : (
+                        events.map((ev) => (
+                            <Pressable
+                                key={ev.id}
+                                disabled={isArchived}
+                                onPress={() =>
+                                    router.push({ pathname: '/(tabs)/dashboard/event', params: { ...params, eventId: ev.id } })
+                                }
+                                style={({ pressed }) => [styles.eventRow, pressed && styles.pressed]}
+                            >
+                                <Image source={ev.image} resizeMode="cover" style={styles.eventThumb} />
+                                <View style={{ flex: 1 }}>
+                                    <Text style={styles.eventTitle}>{ev.title}</Text>
+                                    <Text style={styles.meta}>{ev.dateLabel} · {ev.venue}</Text>
+                                </View>
+                                {!isArchived && <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />}
+                            </Pressable>
+                        ))
+                    )
+                ) : announcements.length === 0 ? (
+                    <Text style={styles.empty}>No announcements yet.</Text>
+                ) : (
+                    <View style={styles.annList}>
+                        {announcements.map((a) => (
+                            <AnnouncementCard
+                                key={a.id}
+                                announcement={a}
+                                layout="compact"
+                                onDelete={
+                                    isArchived
+                                        ? undefined
+                                        : () => confirmDeleteAnnouncement(a.title, () => deleteAnnouncement(a.id))
+                                }
+                            />
+                        ))}
+                    </View>
+                )}
+            </ScrollView>
+        </>
+    );
+}
+
+
+type ActionButtonProps = {
+    icon: ComponentProps<typeof Ionicons>['name'];
+    label: string;
+    primary?: boolean;
+    onPress: () => void;
+
+};
+
+function ActionButton({ icon, label, primary = false, onPress }: ActionButtonProps) {
+    return (
+        <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            onPress={onPress}
+            style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+        >
+            <View style={[styles.actionCircle, primary && styles.actionCirclePrimary]}>
+                <Ionicons name={icon} size={22} color={primary ? '#FFFFFF' : '#0F172A'} />
+            </View>
+            <Text style={styles.actionLabel}>{label}</Text>
+        </Pressable>
+    );
+
+}
+
+const styles = StyleSheet.create({
+    screen: { flex: 1, backgroundColor: '#F8FAFC' },
+    content: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 120 },
+    centered: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
+    pressed: { opacity: 0.85 },
+
+    profileRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+    logo: { width: 76, height: 76, borderRadius: 18, borderWidth: 1, borderColor: '#E2E8F0' },
+    profileText: { flex: 1, alignItems: 'flex-start', gap: 4 },
+    name: { fontSize: 22, fontWeight: '800', color: '#0F172A' },
+    meta: { fontSize: 13, color: '#64748B' },
+    chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
+    dot: { width: 7, height: 7, borderRadius: 4 },
+    chipText: { fontSize: 12, fontWeight: '700' },
+    about: { marginTop: 14, fontSize: 13.5, lineHeight: 19, color: '#475569' },
+
+    actions: { flexDirection: 'row', marginTop: 18 },
+    action: { flex: 1, alignItems: 'center', gap: 6 },
+    actionCircle: {
+        width: 54, height: 54, borderRadius: 27, backgroundColor: '#F1F5F9',
+        alignItems: 'center', justifyContent: 'center',
+    },
+    actionCirclePrimary: { backgroundColor: '#0D9488' },
+    actionLabel: { fontSize: 12, fontWeight: '600', color: '#334155' },
+
+    segment: {
+        flexDirection: 'row', gap: 4, backgroundColor: '#E2E8F0', borderRadius: 10,
+        padding: 3, marginTop: 18, marginBottom: 12,
+    },
+    segmentBtn: { flex: 1, height: 34, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+    segmentBtnSelected: { backgroundColor: '#FFFFFF' },
+    segmentText: { fontSize: 13, fontWeight: '600', color: '#475569' },
+    segmentTextSelected: { color: '#0F172A' },
+
+    eventRow: {
+        flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF',
+        borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 12, padding: 12, marginBottom: 10,
+    },
+    eventThumb: { width: 44, height: 44, borderRadius: 8, backgroundColor: '#1F2937' },
+    eventTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
+    annList: { gap: 10 },
+    empty: { fontSize: 13, color: '#64748B', paddingVertical: 6 },
+});

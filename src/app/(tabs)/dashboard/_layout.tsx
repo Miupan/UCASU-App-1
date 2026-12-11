@@ -42,6 +42,12 @@ export default function DashboardLayout() {
                 title: 'Societies', headerBackTitle: 'Dashboard'
             }}
             />
+            <Stack.Screen name="society" options={{
+                headerBackTitle: 'Societies', contentStyle: {
+                    backgroundColor: '#F8FAFC' 
+                }
+            }}
+            />
         </Stack>
     );
 
