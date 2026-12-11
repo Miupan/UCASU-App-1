@@ -3,7 +3,9 @@ import { isSuEvent, SU_HOST_NAME } from '@/data/su-announcements';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
+    ActivityIndicator,
     Alert,
+    Image,
     KeyboardAvoidingView,
     Platform,
     Pressable,
@@ -17,6 +19,8 @@ import { FormField } from '@/components/dashboard/form-field';
 import { useSocietyData } from '@/context/society-data-context';
 import type { CampusEvent } from '@/data/events';
 import { useMySociety } from '@/hooks/use-my-society';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 
 const CATEGORIES: CampusEvent['category'][] = ['Social', 'Workshop', 'Showcase'];
 const EVENT_CAMPUSES: CampusEvent['campus'][] = ['Farnham', 'Epsom', 'Canterbury'];
@@ -41,6 +45,8 @@ export default function EventFormScreen() {
     const isSu = currentUser.role === 'staff' && (existing ? isSuEvent(existing) : su === '1');
 
     const [campus, setCampus] = useState<CampusEvent['campus']>(existing?.campus ?? 'Farnham');
+    const [imageUri, setImageUri] = useState<string | undefined>(existing?.imageUri || undefined);
+    const [isPicking, setIsPicking] = useState(false);
     const [description, setDescription] = useState(existing?.description ?? '');
     const [error, setError] =useState<string | null>(null);
 
@@ -65,6 +71,24 @@ export default function EventFormScreen() {
         </Text>;
     }
 
+    const pickImage = async () => {
+            if (isPicking) return; // ignore extra taps while the library is opening
+            setIsPicking(true);
+            try {
+                const result = await ImagePicker.launchImageLibraryAsync({
+                    mediaTypes: ['images'],
+                    allowsEditing: true,
+                    aspect: [16, 9],
+                    quality: 0.8,
+                });
+                if (!result.canceled) {
+                    setImageUri(result.assets[0].uri);
+                }
+            } finally {
+                setIsPicking(false);
+            }
+        };
+
     const handleSave = () => {
         console.log('save pressed', { title, venue, dateLabel, price });
 
@@ -88,12 +112,14 @@ export default function EventFormScreen() {
         };
 
         if (existing) {
-            updateEvent(existing.id, isSu ? {...fields, campus } : fields);
+            const patch = { ...fields, imageUri: imageUri ?? '' };
+            updateEvent(existing.id, isSu ? {...patch, campus } : patch);
         } else if (isSu) {
-            createSuEvent({ ...fields, campus});
+            createSuEvent({ ...fields, campus, imageUri });
         } else if (society) {
             createEvent({
                 ...fields,
+                imageUri,
                 societyId: society.id,
                 campus: isEventCampus(society.campus) ? society.campus : 'Farnham',
             });
@@ -205,6 +231,45 @@ export default function EventFormScreen() {
                     </View>
                 )}
 
+                                {/* Photo: every event, society or SU */}
+                <View style={styles.field}>
+                    <Text style={styles.label}>Photo (optional)</Text>
+                    {imageUri ? (
+                        <View>
+                            <Image source={{ uri: imageUri }} style={styles.preview} resizeMode="cover" />
+                            <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel="Remove photo"
+                                hitSlop={8}
+                                onPress={() => setImageUri(undefined)}
+                                style={styles.removeBtn}
+                            >
+                                <Ionicons name="close" size={16} color="#FFFFFF" />
+                            </Pressable>
+                        </View>
+                    ) : (
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityState={{ busy: isPicking, disabled: isPicking }}
+                            disabled={isPicking}
+                            onPress={pickImage}
+                            style={({ pressed }) => [styles.photoBtn, (pressed || isPicking) && styles.photoBtnActive]}
+                        >
+                            {isPicking ? (
+                                <>
+                                    <ActivityIndicator color="#0D9488" />
+                                    <Text style={styles.photoBtnText}>Opening photo library…</Text>
+                                </>
+                            ) : (
+                                <>
+                                    <Ionicons name="image-outline" size={20} color="#0D9488" />
+                                    <Text style={styles.photoBtnText}>Add a photo</Text>
+                                </>
+                            )}
+                        </Pressable>
+                    )}
+                </View>
+
                 <FormField
                     label="Description"
                     value={description}
@@ -273,5 +338,30 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     deleteText: { fontSize: 15, fontWeight: '700', color: '#DC2626' },
+        photoBtn: {
+        height: 96,
+        borderRadius: 10,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        borderColor: '#94A3B8',
+        backgroundColor: '#FFFFFF',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 4,
+    },
+    photoBtnActive: { backgroundColor: '#F0FDFA', borderColor: '#0D9488' },
+    photoBtnText: { fontSize: 13, fontWeight: '600', color: '#0D9488' },
+    preview: { width: '100%', aspectRatio: 16 / 9, borderRadius: 10, backgroundColor: '#1F2937' },
+    removeBtn: {
+        position: 'absolute',
+        top: 8,
+        right: 8,
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: 'rgba(15, 23, 42, 0.7)',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 });
 

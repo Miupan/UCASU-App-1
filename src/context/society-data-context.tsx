@@ -135,7 +135,10 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                 return {
                     ...merged,
                     hostName: society?.name ?? merged.hostName,
-                    image: merged.image ?? society?.image ?? FALLBACK_IMAGE,
+                    // A picked photo wins, then the event's own image, then the society logo, then the app icon
+                    image: merged.imageUri
+                    ? { uri: merged.imageUri }
+                    : merged.image ?? society?.image ?? FALLBACK_IMAGE,
                 };
             });
     }, [allSocieties, data.createdEvents, data.eventPatches, data.deletedEventIds, data.deletedSocietyIds]);
