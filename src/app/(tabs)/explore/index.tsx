@@ -16,6 +16,7 @@ import { TopSearchHeader } from '@/components/TopSearchHeader';
 // REMOVE: import { CAMPUS_EVENTS, type CampusEvent } from '@/data/events';
 import { useSocietyData } from '@/context/society-data-context';
 import { type CampusEvent } from '@/data/events';
+import { formatEventDate } from '@/utils/formatEventDate';
 
 const CAMPUSES = ['All', 'Farnham', 'Epsom', 'Canterbury'] as const;
 
@@ -65,7 +66,7 @@ export default function EventsScreen() {
 
           <Text style={styles.eventTitle}>{item.title}</Text>
           <Text style={styles.hostText}>
-            {item.hostName} · {item.dateLabel}
+            {item.hostName} · {formatEventDate(item.startsAt)}
           </Text>
           <Text style={styles.description} numberOfLines={2}>
             {item.description}

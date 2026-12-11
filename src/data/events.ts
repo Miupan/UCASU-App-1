@@ -7,7 +7,7 @@ export type CampusEvent = {
   hostName: string;
   campus: 'Farnham' | 'Epsom' | 'Canterbury';
   venue: string;
-  dateLabel: string;
+  startsAt: string; // ISO date-time, e.g. '2026-11-27T21:00:00'
   price: number;
   category: 'Social' | 'Workshop' | 'Showcase';
   image: ImageSourcePropType;
@@ -22,7 +22,7 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     hostName: 'Drag Society',
     campus: 'Farnham',
     venue: 'Glasshouse',
-    dateLabel: 'Fri 27 Nov · 9:00 PM',
+    startsAt: '2026-11-27T21:00:00', // Fri 27 Nov · 9:00 PM
     price: 4.5,
     category: 'Social',
     image: require('../../assets/images/dragevent.jpg'),
@@ -34,7 +34,7 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     hostName: 'Print & Editorial',
     campus: 'Epsom',
     venue: 'Print Studio B',
-    dateLabel: 'Tue 08 Dec · 2:00 PM',
+    startsAt: '2026-12-08T14:00:00', // Tue 08 Dec · 2:00 PM
     price: 0,
     category: 'Workshop',
     image: require('../../assets/images/screen.jpg'),
