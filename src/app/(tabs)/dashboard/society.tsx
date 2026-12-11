@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AnnouncementCard, confirmDeleteAnnouncement } from '@/components/dashboard/announement-card';
 import { useSocietyData, type SocietyStatus } from '@/context/society-data-context';
@@ -24,7 +24,7 @@ const STATUS_CHIP: Record<SocietyStatus, {
 export default function StaffSocietyScreen() {
     const router = useRouter();
     const { society, events, announcements } = useMySociety();
-    const { getSocietyStatus, deleteAnnouncement } = useSocietyData();
+    const { getSocietyStatus, deleteAnnouncement, setSocietyClosed, archiveSociety, restoreSociety, deleteSociety } = useSocietyData();
     const [tab, setTab] = useState<Tab>('events');
 
     if (!society) {
@@ -42,10 +42,61 @@ export default function StaffSocietyScreen() {
     // Every screen opened from here manages this society
     const params = { societyId: society.id };
 
+    const isClosed = status === 'closed';
+
+    const confirmArchive = () => {
+        Alert.alert(
+            `Archive ${society.name}?`,
+            "Student won't see it, its events or its announcements.You can restore it anytime.",
+            [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Archive', onPress:  () => archiveSociety(society.id) },
+            ]
+        );
+    };
+
+    const openStaffActions = () => {
+        const toggleLabel = isClosed ? 'Start accepting newa members' : 'Stop accepting new members';
+        const toggle = () => setSocietyClosed(society.id, !isClosed);
+        const title = `Staff actions · ${society.name}`;
+        const message = 'Students see these changes right away.';
+
+        if (Platform.OS === 'ios') {
+            ActionSheetIOS.showActionSheetWithOptions(
+                { title, message, options: [toggleLabel, 'Archive society', 'Cancel'],
+                    cancelButtonIndex: 2 },
+                    (index) => {
+                        if (index === 0) toggle();
+                        if (index === 1) confirmArchive();
+                }
+            );
+            return;
+        }
+
+        Alert.alert(title, message, [
+            { text: toggleLabel, onPress: toggle},
+            {text: 'Archive society', onPress: confirmArchive},
+            {text: 'Cancel', style: 'cancel'},
+        ]);
+    };
+
     return (
         <>
             { /* Header = society name */}
-            <Stack.Screen options={{ title: society.name }} />
+            <Stack.Screen options={{ title: society.name,
+                // Archived societies use the restore/delete box instead
+                headerRight: isArchived ? undefined : () => (
+                    <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Staff actions for ${society.name}`}
+                    hitSlop={10}
+                    onPress={openStaffActions}
+                    >
+                        <Ionicons name="ellipsis-horizontal" size={24} color="#0D9488" />
+                    </Pressable>
+                ),
+             }} 
+             />
             <ScrollView style={styles.screen}
                 contentContainerStyle={styles.content}
                 contentInsetAdjustmentBehavior="automatic">
