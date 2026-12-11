@@ -38,6 +38,10 @@ export default function DashboardLayout() {
                 headerShown: false
             }}
             />
+            <Stack.Screen name="societies" options={{
+                title: 'Societies', headerBackTitle: 'Dashboard'
+            }}
+            />
         </Stack>
     );
 
