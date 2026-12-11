@@ -15,10 +15,12 @@ import {
 
 import { SOCIETIES, type Society } from '@/data/societies';
 
-import { SU_ANNOUNCEMENTS, SU_HOST_NAME, type SuAnnouncement } from '@/data/su-announcements';
+import { isSuEvent, SU_ANNOUNCEMENTS, SU_HOST_NAME, type SuAnnouncement } from '@/data/su-announcements';
 
 // Fallback image for societies without a specific image
 const FALLBACK_IMAGE = require('../../assets/images/icon.png');
+
+const SU_LOGO = require('../../assets/images/808.png');
 
 
 export type SocietyStatus = 'active' | 'closed' | 'archived';
@@ -138,7 +140,7 @@ export function SocietyDataProvider({ children }: { children: ReactNode }) {
                     // A picked photo wins, then the event's own image, then the society logo, then the app icon
                     image: merged.imageUri
                     ? { uri: merged.imageUri }
-                    : merged.image ?? society?.image ?? FALLBACK_IMAGE,
+                    : merged.image ?? society?.image ?? (isSuEvent(merged) ? SU_LOGO : FALLBACK_IMAGE),
                 };
             });
     }, [allSocieties, data.createdEvents, data.eventPatches, data.deletedEventIds, data.deletedSocietyIds]);

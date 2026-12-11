@@ -1,6 +1,7 @@
 // REMOVE: import { SOCIETIES } from '@/data/societies';
 import { useSocietyData } from '@/context/society-data-context';
 
+import { useAuth } from '@/context/auth-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -26,6 +27,10 @@ export default function SocietyDetailScreen({ isPreview = false }: Props) {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { getSociety, getEventsForSociety, getAnnouncementsForSociety, isSocietyArchived, isSocietyClosed } = useSocietyData();
+  const { currentUser } = useAuth();
+
+  // Only students join societies
+  const canJoin = currentUser.role === 'student';
   const [saved, setSaved] = useState(false);
   const [reminders, setReminders] = useState(true);
 
@@ -121,10 +126,11 @@ export default function SocietyDetailScreen({ isPreview = false }: Props) {
               </View>
             ) : (
               <Pressable
-                disabled={isPreview}
-                style={[styles.joinBtn, isPreview && styles.joinBtnPreview]}
+                disabled={!canJoin}
+                accessibilityState={{ disabled: !canJoin }}
+                style={[styles.joinBtn, !canJoin && styles.joinBtnDisabled]}
               >
-                <Text style={[styles.joinBtnText, isPreview && styles.joinBtnTextPreview]}>Join society</Text>
+                <Text style={[styles.joinBtnText, !canJoin && styles.joinBtnTextDisabled]}>Join society</Text>
               </Pressable>
             )}
           </View>
@@ -358,8 +364,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#FDE68A',
   },
   previewBannerText: { fontSize: 12, fontWeight: '700', color: '#92400E' },
-  joinBtnPreview: { backgroundColor: '#CFEFEC' },
-  joinBtnTextPreview: { color: '#0F6E64' },
+  joinBtnDisabled: { backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#CBD5E1' },
+  joinBtnTextDisabled: { color: '#64748B' },
 
   sectionRow: {
     flexDirection: 'row',
